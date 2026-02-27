@@ -17,11 +17,11 @@ public enum ImageMetadataGeneratorError: WallpapperError {
         case .addTagIntoImageFailed:
             return "Add tag into image failed."
         case .imageNotFinalized:
-            return "Image has not be finilized."
+            return "Image has not been finalized."
         case .namespaceNotRegistered:
-            return "Namespave cannot be registered."
+            return "Namespace cannot be registered."
         case .notSupportedSystem:
-            return "Not supported operating system."
+            return "Requires macOS 10.14 or later."
         }
     }
 }

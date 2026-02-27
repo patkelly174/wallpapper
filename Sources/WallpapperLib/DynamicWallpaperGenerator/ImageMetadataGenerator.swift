@@ -11,11 +11,19 @@ public class ImageMetadataGenerator {
     private let pictureInfos: [PictureInfo]
     
     public lazy var images: [String] = {
-        let sordedPictureInfors = pictureInfos.sorted(by: { (left, right) -> Bool in
-            return left.isPrimary == true
-        })
-        
-        let sortedFileNames = sordedPictureInfors.map { pictureInfo -> String in
+        let indexedPictureInfos = pictureInfos.enumerated()
+        let sortedPictureInfos = indexedPictureInfos.sorted { left, right in
+            let leftPrimary = left.element.isPrimary ?? false
+            let rightPrimary = right.element.isPrimary ?? false
+
+            if leftPrimary != rightPrimary {
+                return leftPrimary && !rightPrimary
+            }
+
+            return left.offset < right.offset
+        }.map { $0.element }
+
+        let sortedFileNames = sortedPictureInfos.map { pictureInfo -> String in
             pictureInfo.fileName
         }
         var addedDict = [String: Bool]()

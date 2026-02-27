@@ -17,7 +17,7 @@ public class WallpaperGenerator {
         let consoleIO = ConsoleIO()
         let options = [kCGImageDestinationLossyCompressionQuality: 1.0]
         
-        if #available(OSX 10.13, *) {
+        if #available(macOS 10.14, *) {
             
             let imageMetadataGenerator = ImageMetadataGenerator(pictureInfos: pictureInfos)
             let imageMetadata = try imageMetadataGenerator.getImageMetadata()

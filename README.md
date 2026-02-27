@@ -1,13 +1,13 @@
 # 💻 wallpapper / wallpapper-exif
 
 ![Build Status](https://github.com/mczachurski/wallpapper/workflows/Build/badge.svg)
-[![Swift 5.2](https://img.shields.io/badge/Swift-5.2-orange.svg?style=flat)](ttps://developer.apple.com/swift/)
+[![Swift 5.9](https://img.shields.io/badge/Swift-5.9-orange.svg?style=flat)](https://developer.apple.com/swift/)
 [![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-4BC51D.svg?style=flat)](https://swift.org/package-manager/)
-[![Platforms OS X | Linux](https://img.shields.io/badge/Platforms-macOS%20-lightgray.svg?style=flat)](https://developer.apple.com/swift/)
+[![Platforms macOS 10.14+](https://img.shields.io/badge/Platforms-macOS%2010.14%2B-lightgray.svg?style=flat)](https://developer.apple.com/macos/)
 
 ![wallpaper](Images/wallpaper.png)
 
-This is simple console application for macOS to create dynamic wallpapers introduced in macOS Mojave. [Here](https://www.youtube.com/watch?v=TVqfPzdsbzY) you can watch how dynamic wallpapers works. Also you can read more about dynamic wallpapers in following articles:
+This is a simple console application for macOS that creates dynamic wallpapers (introduced in macOS Mojave, 10.14). It targets macOS 10.14+. [Here](https://www.youtube.com/watch?v=TVqfPzdsbzY) you can watch how dynamic wallpapers work. You can also read more about dynamic wallpapers in the following articles:
 
 - [macOS Mojave dynamic wallpaper](https://itnext.io/macos-mojave-dynamic-wallpaper-fd26b0698223)
 - [macOS Mojave dynamic wallpapers (II)](https://itnext.io/macos-mojave-dynamic-wallpapers-ii-f8b1e55c82f)
@@ -25,7 +25,7 @@ Below you can download prepared dynamic wallpapers:
 
 ## Build and install
 
-You need to have latest XCode (10.2) and Swift 5 installed.
+You need Xcode 15+ (Swift 5.9+) installed.
 
 ### Homebrew
 
@@ -43,36 +43,33 @@ Open your terminal and run following commands.
 ```bash
 $ git clone https://github.com/mczachurski/wallpapper.git
 $ cd wallpapper
-$ swift build --configuration release
-$ sudo cp .build/release/wallpapper /usr/local/bin
-$ sudo cp .build/release/wallpapper-exif /usr/local/bin
+$ swift build -c release
+$ BIN_PATH=$(swift build -c release --show-bin-path)
+$ sudo install -m 0755 "$BIN_PATH/wallpapper" /usr/local/bin/
+$ sudo install -m 0755 "$BIN_PATH/wallpapper-exif" /usr/local/bin/
 ```
 
-If you are using swift in version 4.1, please edit `Package.swift` file and put there your version of swift (in first line).
+Tip: if `/usr/local/bin` is not on your `PATH` (common on Apple Silicon), use `/opt/homebrew/bin` or `~/.local/bin` instead.
 
-Also you can build using `build.sh` script (it uses `swiftc` instead Swift CLI).
+You can also build using the `build.sh` script (it uses SwiftPM and copies binaries into `output/`).
 
 ```bash
 $ git clone https://github.com/mczachurski/wallpapper.git
 $ cd wallpapper
 $ ./build.sh
-$ sudo cp .output/wallpapper /usr/local/bin
-$ sudo cp .output/wallpapper-exif /usr/local/bin
+$ sudo install -m 0755 output/wallpapper /usr/local/bin/
+$ sudo install -m 0755 output/wallpapper-exif /usr/local/bin/
 ```
 
-Now in the console you can run `wallpapper -h` and you should got a response similar to the following one.
+Now in the console you can run `wallpapper --help` to see the available subcommands. Common examples:
 
-```bash
-wallpapper: [command_option] [-i jsonFile] [-e heicFile]
-Command options are:
- -h            show this message and exit
- -v            show program version and exit
- -o            output file name (default is 'output.heic')
- -i            input .json file with wallpaper description
- -e            input .heic file to extract metadata
-```
+- `wallpapper generate -i wallpapper.json -o output.heic`
+- `wallpapper validate -i wallpapper.json`
+- `wallpapper extract -i Catalina.heic -o output.plist`
 
-That's all. Now you can build your own dynamic wallpappers.
+Legacy flags `-i` and `-e` are still supported.
+
+That's all. Now you can build your own dynamic wallpapers.
 
 ### Troubleshooting
 
@@ -86,11 +83,11 @@ and run the installation command again.
 
 ## Getting started
 
-If you have done above commands now you can build dynamic wallpaper. It's really easy. First you have to put all you pictures into one folder and in the same folder create `json` file with picture's description. Application support three kinds of dynamic wallpapers. 
+If you have done the above commands you can build a dynamic wallpaper. It's really easy. First, put all your pictures into one folder and create a `json` file with the picture descriptions in the same folder. The application supports three kinds of dynamic wallpapers.
 
 ### Solar
 
-For wallpaper which based on solar coordinates `json` file have to have structure like on below snippet.
+For a wallpaper based on solar coordinates, the `json` file should have the structure shown below.
 
 ```json
 [
@@ -129,7 +126,7 @@ To calculate proper altitude and azimuth you can use `wallpapper-exif` applicati
 
 ### Time
 
-For wallpaper which based on OS time `json` file have to have structure like on below snippet.
+For a wallpaper based on OS time, the `json` file should have the structure shown below.
 
 ```json
 [
@@ -163,9 +160,9 @@ Properties:
 - `isForDark` - if `true` picture will be displayed when user chose "Dark (static)" wallpaper
 - `time` - time when wallpaper will be changed (most important is hour).
 
-### Apperance
+### Appearance
 
-For wallpapers based on OS apperance settings (light/dark) we have to prepare much simpler JSON file, and we have to use only two images (one for light and one for dark theme). 
+For wallpapers based on OS appearance settings (light/dark) you need a much simpler JSON file, and you should use only two images (one for light and one for dark theme).
 
 ```json
 [
@@ -190,20 +187,36 @@ Properties:
 
 ### Preparing wallpapers
 
-When you have `json` file and all pictures then you can generate `heic` file. You have to run following command:
+When you have the `json` file and all pictures, you can generate the `heic` file by running:
 
 ```bash
-wallpapper -i wallpapper.json
+wallpapper generate -i wallpapper.json -o output.heic
 ```
 
-You should got a new file: `output.heic`. Set this file as a new wallpaper and enjoy you own dynamic wallpaper! 
+You should get a new file: `output.heic`. Set this file as a new wallpaper and enjoy your own dynamic wallpaper!
+
+### Validation and dry run
+
+Validate inputs without generating a file:
+
+```bash
+wallpapper validate -i wallpapper.json
+```
+
+Perform a dry run (validate only):
+
+```bash
+wallpapper generate -i wallpapper.json --dry-run
+```
+
+By default, image sizes are checked. Use `--skip-image-checks` to skip that step. If the output file exists, use `--overwrite` to replace it.
 
 ### Extracting metadata
 
 You can extract metadata from existing `heic` file. You have to run following command:
 
 ```bash
-wallpapper -e Catalina.heic
+wallpapper extract -i Catalina.heic
 ```
 
 Metadata should be printed as output on the console.
@@ -211,12 +224,12 @@ Metadata should be printed as output on the console.
 Also it's possible to extract and save whole `plist` file:
 
 ```bash
-wallpapper -e Catalina.heic -o output.plist
+wallpapper extract -i Catalina.heic -o output.plist
 ```
 
 ### Calculating sun position
 
-If your photos contains GPS Exif metadata and creation time you can use `wallpapper-exif` application to generate `json` file with Sun `altitude` and `azimuth`. Example application usage:
+If your photos contain GPS Exif metadata and creation time, you can use the `wallpapper-exif` application to generate a `json` file with Sun `altitude` and `azimuth`. Example usage:
 
 ```bash
 $ wallpapper-exif 1.jpeg 2.jpeg 3.jpeg
@@ -224,4 +237,4 @@ $ wallpapper-exif 1.jpeg 2.jpeg 3.jpeg
 
 `json` should be produced as output on the console.
 
-Sun calculations has been created based on the [JavaScript library](https://github.com/mourner/suncalc) created by [Vladimir Agafonkin](http://agafonkin.com/en) ([@mourner](https://github.com/mourner)).
+Sun calculations have been created based on the [JavaScript library](https://github.com/mourner/suncalc) created by [Vladimir Agafonkin](http://agafonkin.com/en) ([@mourner](https://github.com/mourner)).
